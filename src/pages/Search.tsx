@@ -428,6 +428,67 @@ export default function CardSearch() {
             }}>Clear All</Button>
           </div>
 
+          {/* Shopping Cart / Orders Section - Moved below search */}
+          <div className={cn(
+            "p-6 rounded-2xl border transition-all duration-500",
+            cart.length > 0 
+              ? "bg-brand-accent/5 border-brand-accent/20 shadow-lg shadow-brand-accent/5" 
+              : "bg-brand-primary/5 border-brand-line/10 border-dashed"
+          )}>
+            <div className="flex items-center justify-between mb-6">
+              <div className="flex items-center gap-3">
+                <div className={cn(
+                  "w-10 h-10 rounded-xl flex items-center justify-center text-brand-bg transition-colors",
+                  cart.length > 0 ? "bg-brand-accent shadow-lg shadow-brand-accent/20" : "bg-brand-primary/20"
+                )}>
+                  <ShoppingBag size={20} />
+                </div>
+                <div>
+                  <h2 className="text-xl font-bold tracking-tight">Orders & Shopping Cart</h2>
+                  <p className="text-xs text-brand-primary/60">Manage your pending purchases and history.</p>
+                </div>
+              </div>
+              {cart.length > 0 && (
+                <Button className="bg-brand-primary text-brand-bg font-bold shadow-lg shadow-brand-primary/20">
+                  Checkout All (${cart.reduce((acc, item) => acc + item.price, 0).toLocaleString()})
+                </Button>
+              )}
+            </div>
+
+            {cart.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {cart.map((item) => (
+                  <Card key={item.cartId} className="border-brand-line/10 bg-white/80 backdrop-blur-sm overflow-hidden hover:shadow-md transition-all">
+                    <CardContent className="p-3 flex gap-4">
+                      <div className="w-16 h-16 rounded-lg overflow-hidden shrink-0">
+                        <img src={item.img} alt={item.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <h4 className="font-bold text-xs truncate">{item.name}</h4>
+                        <p className="text-[10px] text-brand-primary/60 mb-1">{item.set}</p>
+                        <div className="flex items-center justify-between">
+                          <span className="font-mono font-bold text-sm text-brand-primary">${item.price.toLocaleString()}</span>
+                          <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            className="h-7 w-7 text-red-600 hover:bg-red-50 rounded-full"
+                            onClick={() => removeFromCart(item.cartId)}
+                          >
+                            <Trash2 size={12} />
+                          </Button>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            ) : (
+              <div className="text-center py-4">
+                <p className="text-sm text-brand-primary/40 font-medium italic">Your cart is currently empty. Add cards from the results below.</p>
+              </div>
+            )}
+          </div>
+
           {/* Results Count */}
           <div className="flex justify-between items-center">
             <p className="text-sm font-medium opacity-60">Showing <span className="text-brand-primary font-bold">{filteredResults.length}</span> results</p>
@@ -453,61 +514,6 @@ export default function CardSearch() {
                   setSearchTerm('');
                   setActiveFilters({ auction: true, buyItNow: true, graded: true, raw: true });
                 }}>Reset Filters</Button>
-              </div>
-            )}
-          </div>
-
-          {/* Shopping Cart / Orders Section */}
-          <div className="mt-12 pt-12 border-t border-brand-line/10">
-            <div className="flex items-center justify-between mb-6">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-brand-accent rounded-xl flex items-center justify-center text-brand-bg shadow-lg shadow-brand-accent/20">
-                  <ShoppingBag size={20} />
-                </div>
-                <div>
-                  <h2 className="text-2xl font-bold tracking-tight">Shopping Cart & Orders</h2>
-                  <p className="text-sm text-brand-primary/60">Manage your pending purchases and order history.</p>
-                </div>
-              </div>
-              {cart.length > 0 && (
-                <Button className="bg-brand-primary text-brand-bg font-bold">
-                  Checkout All (${cart.reduce((acc, item) => acc + item.price, 0).toLocaleString()})
-                </Button>
-              )}
-            </div>
-
-            {cart.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {cart.map((item) => (
-                  <Card key={item.cartId} className="border-brand-line/10 bg-white/50 backdrop-blur-sm overflow-hidden">
-                    <CardContent className="p-4 flex gap-4">
-                      <div className="w-20 h-20 rounded-lg overflow-hidden shrink-0">
-                        <img src={item.img} alt={item.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <h4 className="font-bold text-sm truncate">{item.name}</h4>
-                        <p className="text-xs text-brand-primary/60 mb-2">{item.set}</p>
-                        <div className="flex items-center justify-between">
-                          <span className="font-mono font-bold text-brand-primary">${item.price.toLocaleString()}</span>
-                          <Button 
-                            variant="ghost" 
-                            size="icon" 
-                            className="h-8 w-8 text-red-600 hover:bg-red-50"
-                            onClick={() => removeFromCart(item.cartId)}
-                          >
-                            <Trash2 size={14} />
-                          </Button>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            ) : (
-              <div className="py-12 text-center bg-brand-primary/5 rounded-2xl border border-dashed border-brand-line/20">
-                <ShoppingCart className="mx-auto text-brand-primary/20 mb-4" size={48} />
-                <h3 className="text-lg font-bold">Your cart is empty</h3>
-                <p className="text-sm text-brand-primary/60 max-w-xs mx-auto">Add cards from the marketplace to start your order.</p>
               </div>
             )}
           </div>
