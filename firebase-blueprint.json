@@ -1,0 +1,48 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "A collector using the application.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "The unique ID of the user." },
+        "email": { "type": "string", "format": "email", "description": "The user's email address." },
+        "displayName": { "type": "string", "description": "The user's display name." },
+        "photoURL": { "type": "string", "description": "The user's profile photo URL." },
+        "role": { "type": "string", "enum": ["user", "admin"], "description": "The user's role." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "When the user account was created." }
+      },
+      "required": ["uid", "email", "role"]
+    },
+    "Card": {
+      "title": "Card",
+      "description": "A sports card in a user's collection.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "ownerId": { "type": "string", "description": "The UID of the user who owns this card." },
+        "name": { "type": "string", "description": "Player name." },
+        "set": { "type": "string", "description": "Set name (e.g., 2023 Prizm)." },
+        "year": { "type": "number" },
+        "sport": { "type": "string" },
+        "grade": { "type": "string" },
+        "cost": { "type": "number" },
+        "marketValue": { "type": "number" },
+        "purchaseDate": { "type": "string", "format": "date-time" },
+        "imageUrl": { "type": "string" },
+        "notes": { "type": "string" }
+      },
+      "required": ["ownerId", "name", "set", "sport", "cost"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profile documents."
+    },
+    "/users/{userId}/cards/{cardId}": {
+      "schema": "Card",
+      "description": "Cards within a user's collection."
+    }
+  }
+}
